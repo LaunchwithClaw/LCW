@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LaunchwithClaw — $LWC Token Launcher</title>
+<meta name="description" content="LaunchwithClaw: Solana token launcher on Meteora Dynamic Bonding Curves. Custom curves, anti-rug, 100% LP locked.">
+<meta property="og:title" content="LaunchwithClaw — $LWC Token Launcher">
+<meta property="og:description" content="Solana token launcher on Meteora. Custom bonding curves, 100% LP locked, flywheel revenue to $LWC holders.">
+<meta property="og:image" content="/assets/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@LaunchwithClaw">
+<meta name="twitter:image" content="/assets/og-image.svg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c0807;--bg2:#161110;--bg3:#1e1614;--bg4:#2a1f1c;
+  --bdr:#3a2a24;--bdr2:#4a362e;
+  --fg:#f0e6e0;--fg2:#a08878;--fg3:#6a5548;
+  --acc:#ff4422;--acc2:#ff6644;--acc3:#ff8855;
+  --grn:#22ff88;--red:#ff2244;--ylw:#ffaa22;--ora:#ff6600;
+  --teal:#0ad4d4;
+  --glow:0 0 20px rgba(255,68,34,.2);
+  --radius:10px;
+  --mono:'SF Mono','Fira Code','Consolas',monospace;
+  --sans:system-ui,-apple-system,sans-serif
+}
+html,body{height:100%;font-family:var(--sans);background:var(--bg);color:var(--fg);overflow:hidden}
+a{color:var(--acc2);text-decoration:none}a:hover{color:var(--acc3);text-decoration:underline}
+::selection{background:var(--acc);color:#fff}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--fg3);border-radius:3px}
+
+.app{display:flex;height:100vh;width:100vw}
+
+/* ─── Sidebar ─── */
+.sidebar{width:230px;min-width:230px;background:var(--bg2);border-right:1px solid var(--bdr);display:flex;flex-direction:column;padding:16px 12px;gap:2px;overflow-y:auto}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:10px 8px 20px}
+.sb-logo svg{width:36px;height:36px;flex-shrink:0}
+.sb-logo-text{font-size:14px;font-weight:800;color:var(--acc2);letter-spacing:.5px;line-height:1.2}
+.sb-logo-text span{display:block;font-size:10px;font-weight:400;color:var(--fg3);letter-spacing:0;margin-top:1px}
+.sb-nav{display:flex;flex-direction:column;gap:1px}
+.sb-nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius);color:var(--fg2);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid transparent}
+.sb-nav a:hover{background:var(--bg3);color:var(--fg);text-decoration:none}
+.sb-nav a.active{background:linear-gradient(135deg,rgba(255,68,34,.08),rgba(255,102,68,.04));color:var(--acc2);border-color:rgba(255,68,34,.2)}
+.sb-nav a .ico{width:20px;text-align:center;font-size:13px}
+.sb-sep{height:1px;background:var(--bdr);margin:10px 4px}
+.sb-foot{margin-top:auto;padding:12px 8px;text-align:center}
+.sb-foot a{font-size:11px;color:var(--fg3);font-weight:600}
+.sb-foot .ver{font-size:10px;color:var(--fg3);margin-top:4px;opacity:.5}
+
+/* ─── Main ─── */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.page{display:none;flex:1;flex-direction:column;overflow:hidden}.page.active{display:flex}
+.page-scroll{flex:1;overflow-y:auto;padding:28px 36px}
+
+/* ─── Home ─── */
+.hero{text-align:center;padding:50px 0 36px}
+.hero-logo{margin:0 auto 16px}
+.hero h1{font-size:46px;font-weight:900;letter-spacing:-1.5px;background:linear-gradient(135deg,var(--acc),var(--acc3),var(--ylw));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--fg2);font-size:15px;margin-top:10px;max-width:560px;margin-left:auto;margin-right:auto;line-height:1.6}
+.hero .tag{display:inline-block;margin-top:14px;padding:6px 16px;background:rgba(255,68,34,.1);border:1px solid rgba(255,68,34,.2);border-radius:20px;font-size:12px;color:var(--acc2);font-weight:600}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;max-width:900px;margin:0 auto 40px}
+.feat-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--radius);padding:20px;transition:border-color .2s}
+.feat-card:hover{border-color:var(--bdr2)}
+.feat-card h3{font-size:14px;margin-bottom:5px;color:var(--acc2)}.feat-card p{font-size:12px;color:var(--fg2);line-height:1.5}
+
+/* ─── Console ─── */
+.console-wrap{flex:1;display:flex;flex-direction:column}
+.console-out{flex:1;overflow-y:auto;padding:16px 20px;font-family:var(--mono);font-size:13px;line-height:1.7}
+.console-out .msg{margin-bottom:14px;white-space:pre-wrap;word-break:break-word}
+.msg.user{color:var(--acc3)}.msg.user::before{content:'🦞 ';font-size:12px}
+.msg.ai{color:var(--fg)}.msg.ai::before{content:'🔧 ';font-size:12px}
+.msg.sys{color:var(--fg3);font-size:12px;padding:6px 12px;background:var(--bg2);border-radius:var(--radius);border-left:3px solid var(--bdr2)}
+.msg.err{color:var(--red);padding:6px 12px;background:rgba(255,34,68,.06);border-radius:var(--radius);border-left:3px solid var(--red)}
+.console-in{display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--bdr);background:var(--bg2)}
+.console-in input{flex:1;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--radius);padding:11px 16px;color:var(--fg);font-family:var(--mono);font-size:13px;outline:none;transition:border-color .2s}
+.console-in input:focus{border-color:var(--acc)}
+.console-in button{padding:11px 22px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:none;border-radius:var(--radius);font-weight:800;cursor:pointer;font-size:13px;letter-spacing:.5px;transition:opacity .15s}
+.console-in button:hover{opacity:.9}
+.console-in button:disabled{opacity:.3;cursor:not-allowed}
+
+/* ─── Launch ─── */
+.launch-wrap{max-width:680px;margin:0 auto;width:100%}
+.launch-wrap h2{font-size:22px;font-weight:800;color:var(--acc2)}
+.launch-wrap .subtitle{color:var(--fg2);font-size:13px;margin-bottom:24px;margin-top:4px}
+.launch-tabs{display:flex;gap:2px;margin-bottom:22px;background:var(--bg2);border-radius:var(--radius);padding:3px;border:1px solid var(--bdr)}
+.launch-tabs button{flex:1;padding:9px;background:transparent;border:none;color:var(--fg3);font-size:12px;font-weight:600;cursor:pointer;border-radius:8px;transition:all .15s}
+.launch-tabs button.active{background:var(--bg4);color:var(--acc2)}
+.launch-tabs button.done{color:var(--grn)}
+.launch-step{display:none}.launch-step.active{display:block}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;color:var(--fg2);margin-bottom:5px;font-weight:700;letter-spacing:.3px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--radius);padding:11px 14px;color:var(--fg);font-size:13px;outline:none;font-family:var(--sans);transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--acc)}
+.field .hint{font-size:11px;color:var(--fg3);margin-top:3px}
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.preset-card{background:var(--bg3);border:2px solid var(--bdr);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .2s}
+.preset-card:hover{border-color:var(--fg3)}
+.preset-card.selected{border-color:var(--acc);background:rgba(255,68,34,.05);box-shadow:var(--glow)}
+.preset-card h4{font-size:14px;margin-bottom:4px;font-weight:700}.preset-card p{font-size:11px;color:var(--fg2)}
+.adv-toggle{display:flex;align-items:center;gap:8px;margin:12px 0 16px;cursor:pointer;font-size:13px;color:var(--acc2);font-weight:600}
+.adv-panel{display:none;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.adv-panel.open{display:block}
+.adv-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{padding:11px 22px;border-radius:var(--radius);border:none;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;letter-spacing:.3px}
+.btn-primary{background:linear-gradient(135deg,var(--acc),var(--ora));color:#fff;box-shadow:0 2px 12px rgba(255,68,34,.3)}.btn-primary:hover{opacity:.9}
+.btn-secondary{background:var(--bg3);color:var(--fg);border:1px solid var(--bdr)}.btn-secondary:hover{background:var(--bg4)}
+.btn-row{display:flex;gap:10px;margin-top:22px}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.launch-status{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--radius);padding:28px;text-align:center;margin-top:20px}
+.launch-status .spinner{display:inline-block;width:28px;height:28px;border:3px solid var(--bdr);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.launch-status.success{border-color:var(--grn)}.launch-status.error{border-color:var(--red)}
+.launch-result-links{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.launch-result-links a{padding:8px 16px;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--radius);font-size:12px;color:var(--acc2);font-weight:600}
+
+/* ─── Launched Tokens ─── */
+.launched-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.launched-header h2{font-size:20px;font-weight:800;color:var(--acc2)}
+.refresh-btn{padding:7px 16px;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--radius);color:var(--acc2);font-size:12px;cursor:pointer;font-weight:700;transition:all .15s}
+.refresh-btn:hover{background:var(--bg4);border-color:var(--bdr2)}
+.token-grid{display:flex;flex-direction:column;gap:4px}
+.token-row{display:grid;grid-template-columns:38px 1.6fr .8fr .8fr .8fr .7fr .6fr .6fr 56px;gap:8px;align-items:center;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--radius);padding:10px 14px;font-size:12px;transition:all .15s}
+.token-row:hover{background:var(--bg3);border-color:var(--bdr2)}
+.token-row.header{background:transparent;border:none;color:var(--fg3);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.8px;padding:4px 14px}
+.token-row.header:hover{background:transparent}
+.tk-icon{width:30px;height:30px;border-radius:50%;background:var(--bg4);object-fit:cover}
+.tk-icon-ph{width:30px;height:30px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--fg3)}
+.tk-name{min-width:0}.tk-name strong{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.tk-name span{font-size:10px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tk-price{font-family:var(--mono);font-size:12px;font-weight:600}
+.tk-mcap,.tk-liq,.tk-vol{font-family:var(--mono);font-size:12px;color:var(--fg2)}
+.tk-chg{font-family:var(--mono);font-size:11px;font-weight:700}.tk-chg.up{color:var(--grn)}.tk-chg.dn{color:var(--red)}.tk-chg.flat{color:var(--fg3)}
+.tk-bc .bc-bar{height:4px;background:var(--bg4);border-radius:2px;margin-top:2px;overflow:hidden}.tk-bc .bc-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--ora));border-radius:2px}
+.tk-bc .grad{font-size:10px;color:var(--grn);font-weight:700}
+.tk-links a{font-size:10px;color:var(--acc2);margin-right:5px;font-weight:700}
+.pagination{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:16px;padding:10px 0}
+.pagination button{padding:6px 12px;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--radius);color:var(--fg);font-size:12px;cursor:pointer;font-weight:600}
+.pagination button:hover{background:var(--bg4)}
+.pagination button.act{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pagination button:disabled{opacity:.2;cursor:not-allowed}
+.pagination span{font-size:12px;color:var(--fg3)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--fg3)}.empty-state p{font-size:14px;margin-bottom:6px}
+.loading-state{text-align:center;padding:40px;color:var(--fg3)}.loading-state .spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--bdr);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}
+
+/* ─── Skills ─── */
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.skill-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--radius);padding:16px;display:flex;gap:12px;align-items:start;transition:border-color .2s}
+.skill-card:hover{border-color:var(--bdr2)}
+.skill-card .sk-ico{font-size:22px;min-width:30px;text-align:center}
+.skill-card h4{font-size:13px;margin-bottom:3px;font-weight:700}.skill-card p{font-size:11px;color:var(--fg2)}
+.sk-badge{margin-left:auto;font-size:10px;padding:3px 10px;border-radius:12px;font-weight:700}
+.sk-on{background:rgba(34,255,136,.08);color:var(--grn);border:1px solid rgba(34,255,136,.15)}
+.sk-off{background:rgba(255,34,68,.08);color:var(--red);border:1px solid rgba(255,34,68,.15)}
+
+/* Enforced box */
+.enforced-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--radius);padding:16px;margin-bottom:18px}
+.enforced-box .title{font-size:11px;color:var(--fg3);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.enforced-box .item{font-size:12px;color:var(--fg2);line-height:2}
+.enforced-box strong{color:var(--acc2)}
+.enforced-box .lock-val{color:var(--grn)}
+
+/* Toast */
+.toast{position:fixed;top:16px;right:16px;padding:14px 22px;border-radius:var(--radius);font-size:13px;z-index:9999;max-width:420px;animation:slideIn .3s;box-shadow:0 4px 24px rgba(0,0,0,.5);font-weight:600}
+
+/* ─── Golden Flywheel Card ─── */
+.flywheel-card{background:linear-gradient(135deg,#1a1408,#1e1810,#1a1408);border:2px solid #c8962e;border-radius:14px;padding:22px 28px;margin-bottom:24px;position:relative;overflow:hidden;box-shadow:0 0 30px rgba(200,150,46,.12),inset 0 1px 0 rgba(255,215,0,.1)}
+.flywheel-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent,rgba(255,215,0,.03),transparent,rgba(255,170,34,.03),transparent);animation:shimmer 8s linear infinite}
+@keyframes shimmer{to{transform:rotate(360deg)}}
+.flywheel-card .fw-top{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+.flywheel-card .fw-icon{width:52px;height:52px;border-radius:50%;border:2px solid #c8962e;overflow:hidden;background:#1e1614;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.flywheel-card .fw-icon img{width:100%;height:100%;object-fit:cover}
+.flywheel-card .fw-info{flex:1;min-width:0}
+.flywheel-card .fw-info .fw-name{font-size:18px;font-weight:900;color:#ffd700;display:flex;align-items:center;gap:8px}
+.flywheel-card .fw-info .fw-name .fw-badge{font-size:9px;padding:2px 8px;border-radius:10px;background:linear-gradient(135deg,#c8962e,#ffd700);color:#0c0807;font-weight:800;letter-spacing:.5px}
+.flywheel-card .fw-info .fw-sub{font-size:11px;color:#a08878;margin-top:2px}
+.flywheel-card .fw-info .fw-ca{font-size:10px;color:#6a5548;font-family:var(--mono);margin-top:1px;cursor:pointer}
+.flywheel-card .fw-info .fw-ca:hover{color:#c8962e}
+.flywheel-card .fw-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:16px;position:relative;z-index:1}
+.flywheel-card .fw-stat{text-align:center}
+.flywheel-card .fw-stat .fw-label{font-size:9px;color:#6a5548;text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+.flywheel-card .fw-stat .fw-val{font-size:15px;font-weight:800;color:#ffd700;font-family:var(--mono);margin-top:3px}
+.flywheel-card .fw-stat .fw-val.green{color:var(--grn)}.flywheel-card .fw-stat .fw-val.red{color:var(--red)}
+.flywheel-card .fw-links{display:flex;gap:8px;margin-top:14px;position:relative;z-index:1}
+.flywheel-card .fw-links a{padding:6px 14px;background:rgba(200,150,46,.1);border:1px solid rgba(200,150,46,.25);border-radius:8px;font-size:11px;color:#c8962e;font-weight:700;transition:all .15s}
+.flywheel-card .fw-links a:hover{background:rgba(200,150,46,.2);text-decoration:none}
+.flywheel-card .fw-flywheel-label{position:absolute;top:12px;right:16px;font-size:10px;color:#c8962e;font-weight:700;letter-spacing:1px;opacity:.6;z-index:1}
+.toast.error{background:#2a0e12;border:1px solid var(--red);color:var(--red)}
+.toast.success{background:#0e2a16;border:1px solid var(--grn);color:var(--grn)}
+.toast.info{background:#1a1410;border:1px solid var(--ora);color:var(--ora)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+@media(max-width:768px){
+  .sidebar{display:none}
+  .token-row{grid-template-columns:30px 1fr 1fr 1fr 44px;font-size:11px}
+  .token-row .tk-liq,.token-row .tk-vol,.token-row .tk-chg{display:none}
+  .token-row.header .tk-liq,.token-row.header .tk-vol,.token-row.header .tk-chg{display:none}
+  .page-scroll{padding:16px}
+  .preset-grid,.adv-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sb-logo">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="cg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff4422"/><stop offset="100%" stop-color="#ff8855"/></linearGradient></defs>
+      <!-- Claw shape -->
+      <path d="M50 85 C25 85 10 70 10 50 C10 30 25 15 45 15 L45 25 C30 25 20 35 20 50 C20 65 30 75 50 75 C70 75 80 65 80 50 C80 35 70 25 55 25 L55 15 C75 15 90 30 90 50 C90 70 75 85 50 85Z" fill="url(#cg)"/>
+      <!-- Top pincer left -->
+      <path d="M30 20 C20 5 10 0 5 8 C0 16 10 20 25 25Z" fill="#ff4422" stroke="#ff6644" stroke-width="1"/>
+      <!-- Top pincer right -->
+      <path d="M70 20 C80 5 90 0 95 8 C100 16 90 20 75 25Z" fill="#ff4422" stroke="#ff6644" stroke-width="1"/>
+      <!-- Eye dots -->
+      <circle cx="38" cy="40" r="4" fill="#fff"/><circle cx="62" cy="40" r="4" fill="#fff"/>
+      <circle cx="38" cy="40" r="2" fill="#0c0807"/><circle cx="62" cy="40" r="2" fill="#0c0807"/>
+    </svg>
+    <div class="sb-logo-text">LaunchwithClaw<span>$LWC · Token Launcher</span></div>
+  </div>
+  <div class="sb-nav">
+    <a class="active" data-page="home"><span class="ico">🏠</span> Home</a>
+    <a data-page="console"><span class="ico">⚡</span> Console</a>
+    <div class="sb-sep"></div>
+    <a data-page="launch"><span class="ico">🦞</span> Launch</a>
+    <a data-page="launched"><span class="ico">📊</span> Launched</a>
+    <div class="sb-sep"></div>
+    <a data-page="skills"><span class="ico">🔧</span> Skills</a>
+  </div>
+  <div class="sb-foot">
+    <a href="https://x.com/LaunchwithClaw" target="_blank">@LaunchwithClaw</a>
+    <div class="ver">v2026.2.25</div>
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- HOME -->
+<div class="page active" id="pg-home">
+<div class="page-scroll">
+  <div class="hero">
+    <svg class="hero-logo" width="80" height="80" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="cg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff4422"/><stop offset="100%" stop-color="#ff8855"/></linearGradient></defs>
+      <path d="M50 85 C25 85 10 70 10 50 C10 30 25 15 45 15 L45 25 C30 25 20 35 20 50 C20 65 30 75 50 75 C70 75 80 65 80 50 C80 35 70 25 55 25 L55 15 C75 15 90 30 90 50 C90 70 75 85 50 85Z" fill="url(#cg2)"/>
+      <path d="M30 20 C20 5 10 0 5 8 C0 16 10 20 25 25Z" fill="#ff4422"/><path d="M70 20 C80 5 90 0 95 8 C100 16 90 20 75 25Z" fill="#ff4422"/>
+      <circle cx="38" cy="40" r="4" fill="#fff"/><circle cx="62" cy="40" r="4" fill="#fff"/>
+      <circle cx="38" cy="40" r="2" fill="#0c0807"/><circle cx="62" cy="40" r="2" fill="#0c0807"/>
+    </svg>
+    <h1>LaunchwithClaw</h1>
+    <p>The Solana token launcher that grips. Custom bonding curves, anti-rug LP locking, and 50/50 fee splits — all on Meteora.</p>
+    <div class="tag">$LWC · Powered by OpenClaw AI</div>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card"><h3>🦞 Custom Curves</h3><p>Configure bonding curves with market cap targets, fee schedules, and decay mechanics.</p></div>
+    <div class="feat-card"><h3>🔒 Anti-Rug</h3><p>100% LP permanently locked on every single launch. No exceptions. Ever.</p></div>
+    <div class="feat-card"><h3>💰 Fee Engine</h3><p>50/50 trading fee split. Dynamic fees, exponential decay, rate limiters.</p></div>
+    <div class="feat-card"><h3>⚡ AI Console</h3><p>Chat with CLAW AI. Get help, generate configs, analyze tokens.</p></div>
+    <div class="feat-card"><h3>📊 Live Data</h3><p>Track launched tokens with real-time price, mcap, liquidity from Jupiter.</p></div>
+    <div class="feat-card"><h3>🚀 One-Click Deploy</h3><p>Pick a preset, fill name & symbol, deploy. Vanity addresses included.</p></div>
+  </div>
+
+  <!-- Flywheel Explanation -->
+  <div style="max-width:700px;margin:0 auto 40px;background:linear-gradient(135deg,#1a1408,#1e1810);border:1px solid #c8962e;border-radius:14px;padding:28px 32px">
+    <h3 style="font-size:18px;font-weight:900;color:#ffd700;margin-bottom:14px">↻ The Flywheel — How $LWC Works</h3>
+    <div style="font-size:13px;color:var(--fg2);line-height:1.9">
+      Every token launched through LaunchwithClaw generates revenue through multiple fee channels. <strong style="color:#ffd700">All partner fees are collected and distributed to $LWC holders and shareholders.</strong><br><br>
+      <strong style="color:var(--acc2)">1. Trading Fees (Bonding Curve Phase)</strong><br>
+      During the bonding curve, every buy/sell is taxed (configurable 0.25%–99%). The protocol takes 20% for Meteora, and the remaining 80% is split 50/50 between the token creator and LaunchwithClaw (partner). <strong style="color:#ffd700">Our 50% share flows to $LWC holders.</strong><br><br>
+      <strong style="color:var(--acc2)">2. Graduation / Migration Fee</strong><br>
+      When a token's bonding curve fills and it graduates to a full DAMM v2 pool, a 5% migration fee is taken from the SOL in the pool. 50% of that goes to LaunchwithClaw. <strong style="color:#ffd700">→ $LWC holders.</strong><br><br>
+      <strong style="color:var(--acc2)">3. Post-Graduation Pool Fees</strong><br>
+      After graduation, the DAMM v2 pool charges ongoing trading fees (0.3%). The partner fee claimer (LaunchwithClaw wallet) continues collecting its share. <strong style="color:#ffd700">→ $LWC holders.</strong><br><br>
+      <strong style="color:var(--acc2)">4. LP Positions</strong><br>
+      100% of LP is permanently locked on every launch — this ensures anti-rug protection. The locked LP positions generate fees which are claimable by the partner (us).<br><br>
+      <strong style="color:var(--grn)">The more tokens launched → the more trading volume → the more fees generated → the more value flows to $LWC. That's the flywheel.</strong>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <a href="https://jup.ag/swap/SOL-CCXohjYwf7jVCee73wq1wTQE2TSdKBXcMa4e7JoiCLAW" target="_blank" style="padding:8px 18px;background:linear-gradient(135deg,#c8962e,#ffd700);color:#0c0807;border-radius:8px;font-size:12px;font-weight:800;text-decoration:none">Buy $LWC on Jupiter ↗</a>
+      <a href="https://solscan.io/token/CCXohjYwf7jVCee73wq1wTQE2TSdKBXcMa4e7JoiCLAW" target="_blank" style="padding:8px 18px;background:rgba(200,150,46,.1);border:1px solid rgba(200,150,46,.25);border-radius:8px;font-size:12px;color:#c8962e;font-weight:700;text-decoration:none">View Contract ↗</a>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CONSOLE -->
+<div class="page" id="pg-console">
+<div class="console-wrap">
+  <div class="console-out" id="con-out">
+    <div class="msg sys">Welcome to CLAW Console v2026.2.25. Type a message or use /help for commands.</div>
+  </div>
+  <div class="console-in">
+    <input id="con-in" placeholder="Talk to CLAW or type /help..." autocomplete="off">
+    <button id="con-btn">Send</button>
+  </div>
+</div>
+</div>
+
+<!-- LAUNCH -->
+<div class="page" id="pg-launch">
+<div class="page-scroll">
+<div class="launch-wrap">
+  <h2>🦞 Launch Token</h2>
+  <p class="subtitle">Configure and deploy on Meteora Dynamic Bonding Curve</p>
+  <div class="launch-tabs">
+    <button class="active" data-step="1">1. Token</button>
+    <button data-step="2">2. Curve</button>
+    <button data-step="3">3. Review</button>
+    <button data-step="4">4. Deploy</button>
+  </div>
+
+  <div class="launch-step active" id="ls-1">
+    <div class="field"><label>TOKEN NAME *</label><input id="l-name" placeholder="e.g. Lobster Finance" maxlength="32"><div class="hint">Max 32 characters</div></div>
+    <div class="field"><label>SYMBOL *</label><input id="l-symbol" placeholder="e.g. LOBS" maxlength="10"><div class="hint">Max 10 characters</div></div>
+    <div class="field"><label>TWITTER / X</label><input id="l-twitter" placeholder="https://x.com/... (optional)"></div>
+    <div class="field"><label>WEBSITE</label><input id="l-website" placeholder="https://... (optional)"></div>
+    <div class="field"><label>IMAGE URL</label><input id="l-image" placeholder="Direct link to .png/.jpg (optional)"></div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="goStep(2)">Next → Curve Config</button></div>
+  </div>
+
+  <div class="launch-step" id="ls-2">
+    <div class="field"><label>CHOOSE PRESET</label></div>
+    <div class="preset-grid" id="preset-grid"></div>
+    <div class="adv-toggle" onclick="document.getElementById('adv').classList.toggle('open');this.querySelector('span').textContent=document.getElementById('adv').classList.contains('open')?'▼':'▶'"><span>▶</span> Advanced Configuration</div>
+    <div class="adv-panel" id="adv">
+      <div class="adv-row">
+        <div class="field"><label>Total Supply</label><input type="number" id="l-supply" value="1000000000"></div>
+        <div class="field"><label>Token Type</label><select id="l-toktype"><option value="spl">SPL Token</option><option value="token2022">Token 2022</option></select></div>
+      </div>
+      <div class="adv-row">
+        <div class="field"><label>Initial MCap ($)</label><input type="number" id="l-initmc" placeholder="e.g. 10000"></div>
+        <div class="field"><label>Graduation MCap ($)</label><input type="number" id="l-gradmc" placeholder="e.g. 100000"></div>
+      </div>
+      <div class="adv-row">
+        <div class="field"><label>Starting Fee (bps)</label><input type="number" id="l-sfee" placeholder="200 = 2%"><div class="hint">25–9900</div></div>
+        <div class="field"><label>Ending Fee (bps)</label><input type="number" id="l-efee" placeholder="100 = 1%"></div>
+      </div>
+      <div class="adv-row">
+        <div class="field"><label>Fee Decay (seconds)</label><input type="number" id="l-decay" placeholder="3600 = 1 hour"></div>
+        <div class="field"><label>Dynamic Fee</label><select id="l-dyn"><option value="0">Disabled</option><option value="1">Enabled</option></select></div>
+      </div>
+    </div>
+    <div class="enforced-box">
+      <div class="title">🔒 Enforced by LaunchwithClaw</div>
+      <div class="item">Partner fee split: <strong>50%</strong> of trading fees</div>
+      <div class="item">LP Lock: <span class="lock-val">100% permanently locked</span> (anti-rug)</div>
+      <div class="item">Migration: <strong>DAMM v2</strong> · Metadata: <strong>Partner</strong></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Next → Review</button>
+    </div>
+  </div>
+
+  <div class="launch-step" id="ls-3">
+    <div id="review-box" style="background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--radius);padding:22px;font-size:13px;line-height:2.2"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+      <button class="btn btn-primary" id="btn-deploy" onclick="submitLaunch()">🦞 Deploy Token</button>
+    </div>
+  </div>
+
+  <div class="launch-step" id="ls-4">
+    <div class="launch-status" id="ls-box"><div class="spinner"></div><div id="ls-msg" style="font-size:14px;color:var(--fg2);margin-bottom:6px">Submitting...</div><div id="ls-det" style="font-size:12px;color:var(--fg3)"></div></div>
+    <div id="ls-result"></div>
+    <div class="btn-row" style="justify-content:center;margin-top:20px"><button class="btn btn-secondary" onclick="resetLaunch()">Launch Another</button></div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- LAUNCHED -->
+<div class="page" id="pg-launched">
+<div class="page-scroll">
+  <div class="launched-header">
+    <h2>📊 Launched Tokens</h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span id="tk-count" style="font-size:12px;color:var(--fg3)"></span>
+      <button class="refresh-btn" onclick="loadTokens(1)">↻ Refresh</button>
+    </div>
+  </div>
+
+  <!-- ═══ FLYWHEEL TOKEN CARD ═══ -->
+  <div class="flywheel-card" id="fw-card">
+    <div class="fw-flywheel-label">FLYWHEEL TOKEN ↻</div>
+    <div class="fw-top">
+      <div class="fw-icon" id="fw-icon">🦞</div>
+      <div class="fw-info">
+        <div class="fw-name"><span id="fw-name">LaunchwithClaw</span> <span class="fw-badge">FLYWHEEL</span></div>
+        <div class="fw-sub"><span id="fw-symbol">$LWC</span> · Our launchpad token — all partner fees flow to holders</div>
+        <div class="fw-ca" id="fw-ca" onclick="navigator.clipboard.writeText('CCXohjYwf7jVCee73wq1wTQE2TSdKBXcMa4e7JoiCLAW');toast('Contract copied!','success',2000)" title="Click to copy">CCXohjYwf7jVCee73wq1wTQE2TSdKBXcMa4e7JoiCLAW</div>
+      </div>
+    </div>
+    <div class="fw-stats">
+      <div class="fw-stat"><div class="fw-label">Price</div><div class="fw-val" id="fw-price">—</div></div>
+      <div class="fw-stat"><div class="fw-label">Market Cap</div><div class="fw-val" id="fw-mcap">—</div></div>
+      <div class="fw-stat"><div class="fw-label">Liquidity</div><div class="fw-val" id="fw-liq">—</div></div>
+      <div class="fw-stat"><div class="fw-label">Holders</div><div class="fw-val" id="fw-holders">—</div></div>
+      <div class="fw-stat"><div class="fw-label">7d Change</div><div class="fw-val" id="fw-change">—</div></div>
+    </div>
+    <div class="fw-links">
+      <a href="https://jup.ag/swap/SOL-CCXohjYwf7jVCee73wq1wTQE2TSdKBXcMa4e7JoiCLAW" target="_blank">Buy on Jupiter ↗</a>
+      <a href="https://solscan.io/token/CCXohjYwf7jVCee73wq1wTQE2TSdKBXcMa4e7JoiCLAW" target="_blank">Solscan ↗</a>
+      <a href="https://app.meteora.ag/pools/CCXohjYwf7jVCee73wq1wTQE2TSdKBXcMa4e7JoiCLAW" target="_blank">Meteora ↗</a>
+      <a href="https://dexscreener.com/solana/CCXohjYwf7jVCee73wq1wTQE2TSdKBXcMa4e7JoiCLAW" target="_blank">DexScreener ↗</a>
+    </div>
+  </div>
+
+  <div id="tk-content"><div class="loading-state"><div class="spinner"></div><br>Loading...</div></div>
+  <div class="pagination" id="tk-pag"></div>
+</div>
+</div>
+
+<!-- SKILLS -->
+<div class="page" id="pg-skills">
+<div class="page-scroll">
+  <h2 style="margin-bottom:18px;font-weight:800;color:var(--acc2)">🔧 Skills</h2>
+  <div class="skill-grid" id="skill-grid"></div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+// ═══ UTILS ═══
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function toast(m,t='error',d=5000){const e=document.createElement('div');e.className='toast '+t;e.textContent=m;document.getElementById('toasts').appendChild(e);setTimeout(()=>{e.style.opacity='0';e.style.transition='opacity .3s';setTimeout(()=>e.remove(),300)},d)}
+function fmtPrice(p){if(p==null||isNaN(p))return'—';const n=Number(p);if(n===0)return'$0';if(n>=1)return'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});if(n>=0.01)return'$'+n.toFixed(4);if(n>=0.0001)return'$'+n.toFixed(6);if(n>=0.000001)return'$'+n.toFixed(8);return'$'+n.toFixed(10)}
+function fmtUSD(v){if(v==null||isNaN(v))return'—';const n=Number(v);if(n>=1e9)return'$'+(n/1e9).toFixed(2)+'B';if(n>=1e6)return'$'+(n/1e6).toFixed(2)+'M';if(n>=1e3)return'$'+(n/1e3).toFixed(1)+'K';if(n>=1)return'$'+n.toFixed(2);return'$'+n.toFixed(4)}
+function fmtPct(v){if(v==null||isNaN(v))return'—';const n=Number(v);if(Math.abs(n)<0.1)return'0%';if(Math.abs(n)>9999)return(n>0?'+':'')+Math.round(n)+'%';return(n>0?'+':'')+n.toFixed(1)+'%'}
+function shortA(a){return a?a.slice(0,4)+'…'+a.slice(-4):'—'}
+
+// ═══ NAV ═══
+document.querySelectorAll('.sb-nav a').forEach(a=>a.addEventListener('click',()=>{
+  const pg=a.dataset.page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-nav a').forEach(x=>x.classList.remove('active'));
+  document.getElementById('pg-'+pg).classList.add('active');a.classList.add('active');
+  if(pg==='launched')loadTokens();if(pg==='skills')loadSkills();
+}));
+
+// ═══ CONSOLE — FIXED slash commands ═══
+const conOut=document.getElementById('con-out'),conIn=document.getElementById('con-in'),conBtn=document.getElementById('con-btn');
+let chatH=[],ws=null,aiEl=null,curModel='grok-3-fast';
+
+function connectWS(){
+  const p=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(`${p}://${location.host}/ws`);
+  ws.onopen=()=>{};ws.onclose=()=>setTimeout(connectWS,3000);
+  ws.onmessage=e=>{try{const m=JSON.parse(e.data);
+    if(m.type==='delta'){if(!aiEl){aiEl=addMsg('ai','');}aiEl.textContent+=m.content;conOut.scrollTop=conOut.scrollHeight}
+    else if(m.type==='done'){if(aiEl)chatH.push({role:'assistant',content:aiEl.textContent});aiEl=null;conBtn.disabled=false;conIn.disabled=false}
+    else if(m.type==='error'){addMsg('err',m.content);aiEl=null;conBtn.disabled=false;conIn.disabled=false}
+    else if(m.type==='launch_update')handleLU(m.job);
+    else if(m.type==='model_changed')addMsg('sys','Model switched to '+m.model);
+  }catch{}}
+}
+connectWS();
+
+function addMsg(cls,txt){const e=document.createElement('div');e.className='msg '+cls;e.textContent=txt;conOut.appendChild(e);conOut.scrollTop=conOut.scrollHeight;return e}
+
+function sendChat(){
+  const raw=conIn.value.trim();if(!raw)return;conIn.value='';
+  const txt=raw;
+
+  // ─── Handle slash commands LOCALLY ───
+  if(txt.startsWith('/')){
+    addMsg('user',txt);
+    const cmd=txt.split(' ')[0].toLowerCase();
+    const arg=txt.slice(cmd.length).trim();
+
+    if(cmd==='/clear'){conOut.innerHTML='';chatH=[];addMsg('sys','Chat cleared.');return}
+    if(cmd==='/help'){addMsg('sys','Commands: /clear /models /skills /launch /launched /version /model <name>\nType anything else to chat with CLAW AI.');return}
+    if(cmd==='/version'){addMsg('sys','LaunchwithClaw v2026.2.25 · CLAW AI · OpenClaw Models');return}
+    if(cmd==='/models'){
+      addMsg('sys','Available OpenClaw Models:\n  openclaw-v4-fast   (131K ctx, fast)\n  openclaw-v4        (131K ctx, normal)\n  openclaw-v4-mini   (131K ctx, fastest)\n\nCurrent: openclaw-v4-fast\nSwitch: /model <name>');return}
+    if(cmd==='/model'){
+      const modelMap={'openclaw-v4-fast':'grok-3-fast','openclaw-v4':'grok-3','openclaw-v4-mini':'grok-3-mini-fast'};
+      const target=modelMap[arg]||arg;
+      if(target&&ws&&ws.readyState===1){curModel=target;ws.send(JSON.stringify({type:'set_model',model:target}));addMsg('sys','Switched to '+arg)}
+      else addMsg('err','Usage: /model openclaw-v4-fast');return}
+    if(cmd==='/skills'){
+      addMsg('sys','Skills: 🦞 Claw Launch · 📝 Text Editor · ⚡ Shell · 🔍 Web Search · 🌿 Git Ops · 🔬 Code Review · 🐛 Debugger · 📖 Docs Gen');return}
+    if(cmd==='/launch'){
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.sb-nav a').forEach(x=>x.classList.remove('active'));
+      document.getElementById('pg-launch').classList.add('active');
+      document.querySelector('[data-page="launch"]').classList.add('active');
+      addMsg('sys','Opening launcher...');return}
+    if(cmd==='/launched'){
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.sb-nav a').forEach(x=>x.classList.remove('active'));
+      document.getElementById('pg-launched').classList.add('active');
+      document.querySelector('[data-page="launched"]').classList.add('active');
+      loadTokens();addMsg('sys','Opening launched tokens...');return}
+
+    // Unknown command — tell user
+    addMsg('err','Unknown command: '+cmd+'. Type /help for available commands.');
+    return;
+  }
+
+  // ─── Regular chat → send to AI ───
+  addMsg('user',txt);
+  chatH.push({role:'user',content:txt});
+  conBtn.disabled=true;conIn.disabled=true;
+  if(ws&&ws.readyState===1){ws.send(JSON.stringify({type:'chat',messages:chatH,model:curModel}))}
+  else{addMsg('err','Not connected. Reconnecting...');conBtn.disabled=false;conIn.disabled=false;connectWS()}
+}
+
+conBtn.addEventListener('click',sendChat);
+conIn.addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
+
+// ═══ LAUNCH WIZARD ═══
+let selPreset='standard',launchJob=null;
+const PRESETS=[
+  {id:'degen',name:'🔥 Degen',desc:'$5K → $50K · 1% flat fee'},
+  {id:'standard',name:'🦞 Standard',desc:'$10K → $100K · 2%→1% (1hr)'},
+  {id:'premium',name:'💎 Premium',desc:'$30K → $300K · 3%→0.5% (6hr)'},
+  {id:'whale',name:'🐋 Whale',desc:'$50K → $500K · 5%→1% (12hr)'},
+];
+function renderPresets(){document.getElementById('preset-grid').innerHTML=PRESETS.map(p=>`<div class="preset-card ${p.id===selPreset?'selected':''}" onclick="selPreset='${p.id}';renderPresets()"><h4>${p.name}</h4><p>${p.desc}</p></div>`).join('')}
+renderPresets();
+
+function goStep(s){
+  if(s===2){const n=document.getElementById('l-name').value.trim(),sy=document.getElementById('l-symbol').value.trim();if(!n){toast('Token name required');return}if(!sy){toast('Symbol required');return}}
+  if(s===3){
+    const n=document.getElementById('l-name').value.trim(),sy=document.getElementById('l-symbol').value.replace(/^\$/,'').trim().toUpperCase();
+    const adv=document.getElementById('adv').classList.contains('open'),cust=adv&&(document.getElementById('l-initmc').value||document.getElementById('l-sfee').value);
+    const pi=PRESETS.find(p=>p.id===selPreset)||PRESETS[1];
+    let h=`<div style="font-size:16px;font-weight:800;margin-bottom:12px;color:var(--acc2)">${esc(n)} ($${esc(sy)})</div>`;
+    h+=`<div>Twitter: ${document.getElementById('l-twitter').value||'—'}</div>`;
+    h+=`<div>Website: ${document.getElementById('l-website').value||'—'}</div>`;
+    h+=`<div>Image: ${document.getElementById('l-image').value?'✓':'— default'}</div>`;
+    h+=`<div style="border-top:1px solid var(--bdr);margin:10px 0;padding-top:10px"><strong>Curve:</strong> ${cust?'Custom':pi.name+' — '+pi.desc}</div>`;
+    if(cust){h+=`<div>Supply: ${Number(document.getElementById('l-supply').value||1e9).toLocaleString()}</div><div>Init: $${Number(document.getElementById('l-initmc').value||1e4).toLocaleString()} → Grad: $${Number(document.getElementById('l-gradmc').value||1e5).toLocaleString()}</div><div>Fee: ${(document.getElementById('l-sfee').value||200)/100}% → ${(document.getElementById('l-efee').value||100)/100}%</div>`}
+    h+=`<div style="border-top:1px solid var(--bdr);margin:10px 0;padding-top:10px;color:var(--grn)">🔒 LP: 100% locked · Fee: 50/50 · DAMM v2</div>`;
+    document.getElementById('review-box').innerHTML=h;
+  }
+  document.querySelectorAll('.launch-step').forEach(x=>x.classList.remove('active'));
+  document.getElementById('ls-'+s).classList.add('active');
+  document.querySelectorAll('.launch-tabs button').forEach(b=>{b.classList.remove('active');if(+b.dataset.step===s)b.classList.add('active');if(+b.dataset.step<s)b.classList.add('done')});
+}
+
+async function submitLaunch(){
+  document.getElementById('btn-deploy').disabled=true;goStep(4);
+  const adv=document.getElementById('adv').classList.contains('open'),cust=adv&&(document.getElementById('l-initmc').value||document.getElementById('l-sfee').value);
+  const body={name:document.getElementById('l-name').value.trim(),symbol:document.getElementById('l-symbol').value.replace(/^\$/,'').trim().toUpperCase(),twitter:document.getElementById('l-twitter').value.trim(),website:document.getElementById('l-website').value.trim(),imageUrl:document.getElementById('l-image').value.trim(),preset:selPreset,configMode:cust?'custom':'simple'};
+  if(cust){body.totalSupply=+document.getElementById('l-supply').value||1e9;body.initialMarketCap=+document.getElementById('l-initmc').value||undefined;body.migrationMarketCap=+document.getElementById('l-gradmc').value||undefined;body.startingFeeBps=+document.getElementById('l-sfee').value||undefined;body.endingFeeBps=+document.getElementById('l-efee').value||undefined;body.feeDecaySeconds=+document.getElementById('l-decay').value||undefined;body.dynamicFee=document.getElementById('l-dyn').value==='1';body.tokenType=document.getElementById('l-toktype').value}
+  try{
+    const r=await fetch('/api/launch/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();if(!r.ok||d.error)throw new Error(d.error||'Server error '+r.status);
+    launchJob=d.jobId;document.getElementById('ls-msg').textContent='Queued — #'+d.queuePosition;document.getElementById('ls-det').textContent='~'+d.estimatedWaitSeconds+'s wait · '+d.keypairsRemaining+' keypairs left';
+  }catch(e){const b=document.getElementById('ls-box');b.classList.add('error');b.innerHTML=`<div style="color:var(--red);font-size:15px;font-weight:800">❌ Launch Failed</div><div style="color:var(--fg2);font-size:13px;margin-top:10px;white-space:pre-wrap;text-align:left">${esc(e.message)}</div>`;toast(e.message,'error',8000)}
+}
+
+function handleLU(j){
+  if(j.id!==launchJob)return;const b=document.getElementById('ls-box'),ra=document.getElementById('ls-result');
+  if(j.status==='processing'){document.getElementById('ls-msg').textContent=j.statusMessage||'Processing...'}
+  else if(j.status==='completed'&&j.result){b.classList.add('success');b.innerHTML=`<div style="color:var(--grn);font-size:18px;font-weight:800">🦞 Token Launched!</div><div style="margin-top:8px;font-size:13px;color:var(--fg2)">Mint: ${j.result.baseMint}</div>`;ra.innerHTML=`<div class="launch-result-links"><a href="${j.result.explorerUrl}" target="_blank">Solscan ↗</a><a href="${j.result.tokenUrl}" target="_blank">Token ↗</a>${j.result.meteoraUrl?`<a href="${j.result.meteoraUrl}" target="_blank">Meteora ↗</a>`:''}<a href="https://jup.ag/swap/SOL-${j.result.baseMint}" target="_blank">Jupiter ↗</a></div>`;toast('Token launched!','success')}
+  else if(j.status==='failed'){b.classList.add('error');b.innerHTML=`<div style="color:var(--red);font-size:15px;font-weight:800">❌ Failed</div><div style="color:var(--fg2);font-size:13px;margin-top:8px;white-space:pre-wrap;text-align:left">${esc(j.error||'Unknown')}</div>`;toast(j.error||'Failed','error',8000)}
+}
+function resetLaunch(){launchJob=null;document.getElementById('btn-deploy').disabled=false;document.getElementById('ls-box').className='launch-status';document.getElementById('ls-box').innerHTML='<div class="spinner"></div><div id="ls-msg" style="font-size:14px;color:var(--fg2);margin-bottom:6px">Submitting...</div><div id="ls-det" style="font-size:12px;color:var(--fg3)"></div>';document.getElementById('ls-result').innerHTML='';document.querySelectorAll('.launch-tabs button').forEach(b=>b.classList.remove('done'));goStep(1)}
+
+// ═══ LAUNCHED TOKENS ═══
+let tokens=[],tokenData={},tkPage=1;const PER_PAGE=10;
+
+async function loadTokens(force){
+  const c=document.getElementById('tk-content');c.innerHTML='<div class="loading-state"><div class="spinner"></div><br>Loading...</div>';
+  try{
+    const r=await fetch('/api/launch/history');if(!r.ok)throw new Error('Server: '+r.status);
+    tokens=await r.json();
+    if(!tokens.length){c.innerHTML='<div class="empty-state"><p>No tokens launched yet.</p><p style="font-size:12px">Go to Launch → deploy your first token!</p></div>';document.getElementById('tk-count').textContent='';document.getElementById('tk-pag').innerHTML='';return}
+    document.getElementById('tk-count').textContent=tokens.length+' token'+(tokens.length!==1?'s':'');
+    renderGrid();await fetchJup();
+  }catch(e){c.innerHTML=`<div class="empty-state"><p style="color:var(--red)">Error loading</p><p style="font-size:12px">${esc(e.message)}</p></div>`;toast('Load error: '+e.message)}
+}
+
+function getPage(){return tokens.slice((tkPage-1)*PER_PAGE,tkPage*PER_PAGE)}
+
+async function fetchJup(){
+  const mints=getPage().map(t=>t.baseMint).filter(m=>m&&!tokenData[m]);if(!mints.length){renderGrid();return}
+  try{const r=await fetch('/api/token-info/batch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mints})});if(r.ok){const d=await r.json();if(!d.error)Object.assign(tokenData,d)}}catch{}
+  renderGrid();
+}
+
+function renderGrid(){
+  const c=document.getElementById('tk-content'),pg=getPage(),tp=Math.ceil(tokens.length/PER_PAGE);
+  let h=`<div class="token-grid"><div class="token-row header"><div></div><div>Token</div><div>Price</div><div>MCap</div><div>Liquidity</div><div>Volume</div><div>7d</div><div>Curve</div><div>Links</div></div>`;
+  for(const t of pg){
+    const j=tokenData[t.baseMint]||{},pr=j.usdPrice,mc=j.mcap||j.fdv,lq=j.liquidity,vol=j.stats24h?.volume,pc=j.stats7d?.priceChange,bc=j.bondingCurve,ic=j.icon||t.imageUrl,nm=j.name||t.name,sy=j.symbol||t.symbol,hl=j.holderCount,gr=j.graduatedPool||j.graduatedAt;
+    let cc='flat',cv='—';if(pc!=null&&!isNaN(pc)){cc=pc>0?'up':pc<0?'dn':'flat';cv=fmtPct(pc)}
+    let bcH='—';if(bc!=null){const bcN=Number(bc);if(bcN>=100||gr)bcH='<span class="grad">GRADUATED</span>';else if(bcN<0.1)bcH='0%<div class="bc-bar"><div class="bc-fill" style="width:0%"></div></div>';else if(bcN<1)bcH=bcN.toFixed(1)+'%<div class="bc-bar"><div class="bc-fill" style="width:'+Math.max(bcN,1)+'%"></div></div>';else bcH=Math.round(bcN)+'%<div class="bc-bar"><div class="bc-fill" style="width:'+Math.round(bcN)+'%"></div></div>'}
+    h+=`<div class="token-row">
+      <div>${ic?`<img class="tk-icon" src="${esc(ic)}" onerror="this.outerHTML='<div class=tk-icon-ph>🦞</div>'">`:'<div class="tk-icon-ph">🦞</div>'}</div>
+      <div class="tk-name"><strong>${esc(nm)}</strong><span>${esc(sy)} · ${shortA(t.baseMint)}${hl?' · '+hl+'h':''}</span></div>
+      <div class="tk-price">${fmtPrice(pr)}</div>
+      <div class="tk-mcap">${fmtUSD(mc)}</div>
+      <div class="tk-liq">${fmtUSD(lq)}</div>
+      <div class="tk-vol">${vol!=null?fmtUSD(vol):'—'}</div>
+      <div class="tk-chg ${cc}">${cv}</div>
+      <div class="tk-bc">${bcH}</div>
+      <div class="tk-links">${t.baseMint?`<a href="https://solscan.io/token/${t.baseMint}" target="_blank">◎</a>`:''}${t.pool?`<a href="https://app.meteora.ag/pools/${t.pool}" target="_blank">M</a>`:''}${t.baseMint?`<a href="https://jup.ag/swap/SOL-${t.baseMint}" target="_blank">J</a>`:''}</div>
+    </div>`;
+  }
+  h+='</div>';c.innerHTML=h;
+  const pag=document.getElementById('tk-pag');if(tp<=1){pag.innerHTML='';return}
+  let ph=`<button ${tkPage<=1?'disabled':''} onclick="goPage(${tkPage-1})">‹</button>`;
+  for(let i=1;i<=tp;i++){if(tp>7&&i>3&&i<tp-2&&Math.abs(i-tkPage)>1){if(i===4)ph+='<span>…</span>';continue}ph+=`<button class="${i===tkPage?'act':''}" onclick="goPage(${i})">${i}</button>`}
+  ph+=`<button ${tkPage>=tp?'disabled':''} onclick="goPage(${tkPage+1})">›</button>`;pag.innerHTML=ph;
+}
+async function goPage(p){const tp=Math.ceil(tokens.length/PER_PAGE);if(p<1||p>tp)return;tkPage=p;renderGrid();await fetchJup()}
+
+// ═══ SKILLS ═══
+async function loadSkills(){
+  try{const r=await fetch('/api/skills'),{skills}=await r.json();document.getElementById('skill-grid').innerHTML=skills.map(s=>`<div class="skill-card"><div class="sk-ico">${s.icon}</div><div><h4>${s.name}</h4><p>${s.desc}</p></div><div class="sk-badge ${s.enabled?'sk-on':'sk-off'}">${s.enabled?'ON':'OFF'}</div></div>`).join('')}catch(e){toast('Skills load failed: '+e.message)}
+}
+
+// ═══ INIT ═══
+async function loadFlywheel(){
+  try{
+    const r=await fetch('/api/flywheel');if(!r.ok)return;
+    const d=await r.json();if(!d||d.error)return;
+    if(d.icon)document.getElementById('fw-icon').innerHTML=`<img src="${d.icon}" onerror="this.outerHTML='🦞'">`;
+    if(d.name)document.getElementById('fw-name').textContent=d.name;
+    if(d.symbol)document.getElementById('fw-symbol').textContent='$'+d.symbol;
+    if(d.usdPrice!=null)document.getElementById('fw-price').textContent=fmtPrice(d.usdPrice).replace(/<[^>]*>/g,'');
+    if(d.mcap||d.fdv)document.getElementById('fw-mcap').textContent=fmtUSD(d.mcap||d.fdv);
+    if(d.liquidity!=null)document.getElementById('fw-liq').textContent=fmtUSD(d.liquidity);
+    if(d.holderCount)document.getElementById('fw-holders').textContent=d.holderCount.toLocaleString();
+    const pc=d.stats7d?.priceChange;
+    if(pc!=null){const el=document.getElementById('fw-change');el.textContent=fmtPct(pc);el.className='fw-val '+(pc>0?'green':pc<0?'red':'')}
+  }catch(e){console.log('Flywheel fetch:',e.message)}
+}
+loadFlywheel();
+
+(async()=>{try{const r=await fetch('/health'),h=await r.json();if(!h.hasApiKey)toast('API key not configured — console chat unavailable','info',6000);if(!h.launcherReady)toast('Launcher initializing... check env vars','info',5000)}catch{}})();
+</script>
+</body>
+</html>

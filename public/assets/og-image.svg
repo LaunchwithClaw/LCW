@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="obg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c0807"/><stop offset="100%" stop-color="#1e1614"/>
+    </linearGradient>
+    <linearGradient id="ocg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4422"/><stop offset="100%" stop-color="#ff8855"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#obg)"/>
+  <!-- Big claw -->
+  <g transform="translate(140,120) scale(3.5)">
+    <path d="M50 85 C25 85 10 70 10 50 C10 30 25 15 45 15 L45 25 C30 25 20 35 20 50 C20 65 30 75 50 75 C70 75 80 65 80 50 C80 35 70 25 55 25 L55 15 C75 15 90 30 90 50 C90 70 75 85 50 85Z" fill="url(#ocg)"/>
+    <path d="M30 20 C20 5 10 0 5 8 C0 16 10 20 25 25Z" fill="#ff4422"/>
+    <path d="M70 20 C80 5 90 0 95 8 C100 16 90 20 75 25Z" fill="#ff4422"/>
+    <circle cx="38" cy="40" r="4" fill="#fff"/><circle cx="62" cy="40" r="4" fill="#fff"/>
+    <circle cx="38" cy="40" r="2" fill="#0c0807"/><circle cx="62" cy="40" r="2" fill="#0c0807"/>
+  </g>
+  <!-- Text -->
+  <text x="620" y="260" font-family="system-ui,sans-serif" font-size="72" font-weight="900" fill="url(#ocg)">LaunchwithClaw</text>
+  <text x="620" y="320" font-family="system-ui,sans-serif" font-size="28" fill="#a08878">Solana Token Launcher · Meteora DBC</text>
+  <text x="620" y="380" font-family="monospace" font-size="22" fill="#ffaa22" font-weight="700">$LWC · The Flywheel Protocol</text>
+  <!-- Tags -->
+  <text x="620" y="430" font-family="monospace" font-size="16" fill="#6a5548">100% LP Lock · 50/50 Fee Split · Anti-Rug · Custom Curves</text>
+  <!-- Bottom bar -->
+  <rect x="0" y="620" width="1200" height="10" fill="url(#ocg)" opacity="0.5"/>
+</svg>

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: grok-cli
+    runtime: node
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: GROK_API_KEY
+        sync: false
+      - key: WALLET_SECRET
+        sync: false
+      - key: PINATA_JWT
+        sync: false
+      - key: SOLANA_RPC_URL
+        sync: false
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1

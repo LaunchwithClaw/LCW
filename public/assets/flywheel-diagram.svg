@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="fbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c0807"/><stop offset="100%" stop-color="#161110"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4422"/><stop offset="100%" stop-color="#ff6644"/>
+    </linearGradient>
+    <linearGradient id="grn" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22ff88"/><stop offset="100%" stop-color="#00cc66"/>
+    </linearGradient>
+    <linearGradient id="gld" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffaa22"/><stop offset="100%" stop-color="#ff8855"/>
+    </linearGradient>
+    <linearGradient id="blu" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ad4d4"/><stop offset="100%" stop-color="#0088aa"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#fbg)" rx="12"/>
+
+  <!-- Title -->
+  <text x="400" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="800" fill="#ff6644">The LaunchwithClaw Flywheel</text>
+  <text x="400" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#6a5548">Every launch generates revenue → flows to $LWC holders</text>
+
+  <!-- Center flywheel circle -->
+  <circle cx="400" cy="260" r="70" fill="none" stroke="url(#gld)" stroke-width="3" stroke-dasharray="8 4" opacity="0.6"/>
+  <circle cx="400" cy="260" r="50" fill="#1e1614" stroke="#ffaa22" stroke-width="2"/>
+  <text x="400" y="254" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="800" fill="#ffaa22">$LWC</text>
+  <text x="400" y="272" text-anchor="middle" font-family="monospace" font-size="10" fill="#a08878">Flywheel</text>
+
+  <!-- Node 1: Token Launch (top) -->
+  <rect x="330" y="90" width="140" height="50" rx="10" fill="#1e1614" stroke="#ff4422" stroke-width="2"/>
+  <text x="400" y="112" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ff6644">🦞 Token Launch</text>
+  <text x="400" y="128" text-anchor="middle" font-family="monospace" font-size="9" fill="#a08878">User deploys token</text>
+
+  <!-- Node 2: Trading Fees (right) -->
+  <rect x="580" y="210" width="160" height="50" rx="10" fill="#1e1614" stroke="#ffaa22" stroke-width="2"/>
+  <text x="660" y="232" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffaa22">💰 Trading Fees</text>
+  <text x="660" y="248" text-anchor="middle" font-family="monospace" font-size="9" fill="#a08878">50% → Partner (LWC)</text>
+
+  <!-- Node 3: Migration Fee (bottom-right) -->
+  <rect x="540" y="360" width="160" height="50" rx="10" fill="#1e1614" stroke="#ff8855" stroke-width="2"/>
+  <text x="620" y="382" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ff8855">🎓 Graduation Fee</text>
+  <text x="620" y="398" text-anchor="middle" font-family="monospace" font-size="9" fill="#a08878">5% SOL on migration</text>
+
+  <!-- Node 4: $LWC Holders (bottom-left) -->
+  <rect x="100" y="360" width="160" height="50" rx="10" fill="#1e1614" stroke="#22ff88" stroke-width="2"/>
+  <text x="180" y="382" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#22ff88">🏦 $LWC Holders</text>
+  <text x="180" y="398" text-anchor="middle" font-family="monospace" font-size="9" fill="#a08878">Revenue distribution</text>
+
+  <!-- Node 5: Buyback (left) -->
+  <rect x="60" y="210" width="160" height="50" rx="10" fill="#1e1614" stroke="#0ad4d4" stroke-width="2"/>
+  <text x="140" y="232" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#0ad4d4">🔄 Buyback / Burn</text>
+  <text x="140" y="248" text-anchor="middle" font-family="monospace" font-size="9" fill="#a08878">Deflationary pressure</text>
+
+  <!-- Arrows (clockwise) -->
+  <!-- Launch → Trading -->
+  <path d="M470 130 Q540 150 580 220" stroke="#ff6644" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <!-- Trading → Graduation -->
+  <path d="M660 260 Q660 320 620 360" stroke="#ffaa22" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <!-- Graduation → Holders -->
+  <path d="M540 385 L260 385" stroke="#ff8855" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <!-- Holders → Buyback -->
+  <path d="M180 360 Q140 320 140 260" stroke="#22ff88" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <!-- Buyback → Launch -->
+  <path d="M160 210 Q200 150 330 115" stroke="#0ad4d4" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Arrow marker -->
+  <defs><marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6Z" fill="#ff6644"/></marker></defs>
+
+  <!-- Fee breakdown box -->
+  <rect x="20" y="440" width="760" height="44" rx="8" fill="#1e1614" stroke="#3a2a24" stroke-width="1"/>
+  <text x="40" y="466" font-family="monospace" font-size="11" fill="#a08878">
+    <tspan fill="#ff6644" font-weight="700">Trading:</tspan> 50% to LWC  ·
+    <tspan fill="#ffaa22" font-weight="700">  Graduation:</tspan> 50% of 5% SOL  ·
+    <tspan fill="#22ff88" font-weight="700">  LP:</tspan> 100% locked forever  ·
+    <tspan fill="#0ad4d4" font-weight="700">  Protocol:</tspan> 20% Meteora
+  </text>
+</svg>

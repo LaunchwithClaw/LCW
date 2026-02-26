@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="claw-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4422"/>
+      <stop offset="50%" stop-color="#ff6644"/>
+      <stop offset="100%" stop-color="#ff8855"/>
+    </linearGradient>
+    <linearGradient id="shell-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cc2200"/>
+      <stop offset="100%" stop-color="#ff4422"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- Body / Shell -->
+  <ellipse cx="100" cy="115" rx="52" ry="58" fill="url(#shell-grad)" opacity="0.9"/>
+  <ellipse cx="100" cy="108" rx="46" ry="50" fill="url(#claw-grad)"/>
+  <!-- Head -->
+  <ellipse cx="100" cy="68" rx="32" ry="28" fill="url(#claw-grad)"/>
+  <!-- Left Claw Arm -->
+  <path d="M58 85 C40 70 25 55 20 45 C15 35 25 30 35 40 C30 32 22 22 28 18 C34 14 42 24 45 32 L55 52 Z" fill="url(#claw-grad)" filter="url(#glow)"/>
+  <!-- Right Claw Arm -->
+  <path d="M142 85 C160 70 175 55 180 45 C185 35 175 30 165 40 C170 32 178 22 172 18 C166 14 158 24 155 32 L145 52 Z" fill="url(#claw-grad)" filter="url(#glow)"/>
+  <!-- Antennae -->
+  <path d="M82 48 C75 30 65 15 55 5" stroke="#ff6644" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M118 48 C125 30 135 15 145 5" stroke="#ff6644" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="55" cy="5" r="3" fill="#ff8855"/>
+  <circle cx="145" cy="5" r="3" fill="#ff8855"/>
+  <!-- Eyes -->
+  <circle cx="88" cy="62" r="8" fill="#fff"/>
+  <circle cx="112" cy="62" r="8" fill="#fff"/>
+  <circle cx="88" cy="62" r="4" fill="#0c0807"/>
+  <circle cx="112" cy="62" r="4" fill="#0c0807"/>
+  <circle cx="90" cy="60" r="1.5" fill="#fff"/>
+  <circle cx="114" cy="60" r="1.5" fill="#fff"/>
+  <!-- Mouth -->
+  <path d="M90 78 Q100 84 110 78" stroke="#0c0807" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Legs -->
+  <path d="M65 130 L48 150" stroke="#cc3311" stroke-width="4" stroke-linecap="round"/>
+  <path d="M75 140 L58 162" stroke="#cc3311" stroke-width="4" stroke-linecap="round"/>
+  <path d="M85 148 L72 170" stroke="#cc3311" stroke-width="4" stroke-linecap="round"/>
+  <path d="M135 130 L152 150" stroke="#cc3311" stroke-width="4" stroke-linecap="round"/>
+  <path d="M125 140 L142 162" stroke="#cc3311" stroke-width="4" stroke-linecap="round"/>
+  <path d="M115 148 L128 170" stroke="#cc3311" stroke-width="4" stroke-linecap="round"/>
+  <!-- Tail -->
+  <path d="M90 165 Q100 185 110 165" fill="#cc3311"/>
+</svg>
